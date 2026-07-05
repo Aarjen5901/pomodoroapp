@@ -13,8 +13,7 @@ class Timer:
     print(f"{minutes:02d}:{seconds:02d}")
 
   def tick(self):
-
-    if self.is_running and self.total_seconds > 0:
+    if self.is_running == True and self.total_seconds > 0:
       self.total_seconds -= 1
 
   def pause(self):

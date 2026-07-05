@@ -1,4 +1,5 @@
 import sys
+from timer import Timer
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -13,17 +14,16 @@ from PySide6.QtCore import Qt, QTimer
 class PomodoroWindow(QWidget):
   def __init__(self):
     super().__init__()
-    self.window_title = "Pomodoro Timer"
+    self.setWindowTitle("Pomodoro Timer")
     self.resize(300,200)
-    self.remaining_seconds = 10
+    self.timer= Timer(10)
     self.setup_ui()
-    self.timer = QTimer()
-    self.timer.timeout.connect(self.update_timer)
+    self.qt_timer = QTimer()
+    self.qt_timer.timeout.connect(self.update_timer)
 
   def format_time(self):
-    minutes = self.remaining_seconds // 60
-    seconds = self.remaining_seconds % 60
-
+    minutes = self.timer.total_seconds // 60
+    seconds = self.timer.total_seconds % 60
     return f"{minutes:02}:{seconds:02}"
     
   
@@ -38,16 +38,19 @@ class PomodoroWindow(QWidget):
     self.start_button.clicked.connect(self.start_timer)
   
   def start_timer(self):
-    self.timer.start(1000) #this will call update_timer ever 1000 millisecconds i.e. 1 second
+    self.qt_timer.start(1000) #this will call update_timer ever 1000 millisecconds i.e. 1 second
+
 
   def update_timer(self):
-    self.timer_label.setText(self.format_time()
-      )
-    self.remaining_seconds -= 1
+    print(self.timer.total_seconds)
+    self.timer.resume()
+    self.timer.tick()
+    self.timer_label.setText(self.format_time())
 
-    if self.remaining_seconds < 0:
-      self.timer.stop()
+    if self.timer.total_seconds == 0:
+      self.qt_timer.stop()
       self.timer_label.setText("Done!")
+      print("Done")
 
 app = QApplication(sys.argv)
 window = PomodoroWindow()
